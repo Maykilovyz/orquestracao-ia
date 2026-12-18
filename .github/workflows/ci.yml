@@ -1,0 +1,82 @@
+name: Verificações
+
+# Roda em todo PR para dev e main, e em todo push na dev.
+# (Também ao editar o título do PR, para o padrao-de-versao conferir o título corrigido.)
+on:
+  pull_request:
+    branches: [dev, main]
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: verificar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Sintaxe, segredos, dados pessoais, arquivos proibidos e versões
+        run: node scripts/verificar.js
+
+  origem-da-main:
+    name: origem-da-main
+    # Só a linha "dev" pode entrar na main (lançamento em bloco).
+    if: github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir ramo de origem
+        env:
+          ORIGEM: ${{ github.head_ref }}
+        run: |
+          if [ "$ORIGEM" != "dev" ]; then
+            echo "::error::Só o ramo 'dev' pode ser enviado para a main. Origem recebida: $ORIGEM"
+            exit 1
+          fi
+
+  padrao-de-versao:
+    name: padrao-de-versao
+    # Título do PR e dos commits seguem o padrão de docs/VERSOES.md.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Título do PR
+        env:
+          TITULO: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [ "$BASE" = "main" ]; then
+            # Lançamento (dev -> main): "Versão v2.05" ou "Versão v2.05.01"
+            echo "$TITULO" | grep -Eq '^Versão v[0-9]+(\.[0-9]{2}){0,2}$' || { echo "::error::O PR de lançamento deve se chamar 'Versão v2.05' (veja docs/VERSOES.md). Recebido: $TITULO"; exit 1; }
+          else
+            node scripts/versao.js titulo "$TITULO"
+          fi
+      - name: Títulos dos commits (PR para a dev)
+        # PR de sincronização (main -> dev) traz commits antigos, anteriores ao padrão. Quando ele dá
+        # conflito, a sincronização vem por um ramo (docs/VERSOES.md) e traz o commit "Versão vX.YY"
+        # da main: lançamentos só chegam à dev assim, e o versao.js também os ignora.
+        if: github.base_ref == 'dev' && github.head_ref != 'main'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          git log --no-merges --format='%s' "origin/$BASE..HEAD" | while IFS= read -r linha; do
+            case "$linha" in "Atualiza com a dev"*|"Versão v"[0-9]*) continue ;; esac
+            node scripts/versao.js titulo "$linha" || exit 1
+          done
+
+  # Acrescente aqui os testes da stack do projeto (typecheck, lint, testes unitários e de integração).

@@ -1,0 +1,32 @@
+name: Auditar main
+
+# Alarme: avisa se alguém gravar na main sem passar por um Pull Request.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Esse commit veio de um Pull Request?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          AUTOR: ${{ github.actor }}
+        run: |
+          n=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq 'length')
+          if [ "$n" = "0" ]; then
+            gh issue create --repo "$REPO" \
+              --title "Alerta: gravação direta na main ($SHA)" \
+              --body "O commit $SHA foi enviado direto para a main por $AUTOR, sem Pull Request. Confira se foi intencional. Se não foi, reverta com git revert."
+            echo "::error::Gravação direta na main sem Pull Request."
+            exit 1
+          fi
+          echo "OK: commit veio do Pull Request #$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[0].number')"

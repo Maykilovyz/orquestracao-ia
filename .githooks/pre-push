@@ -1,0 +1,16 @@
+#!/bin/sh
+# Bloqueia push direto para main/dev; as mudanças entram por Pull Request.
+[ "$PERMITIR_PUSH_DIRETO" = "1" ] && exit 0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/dev)
+      echo "BLOQUEADO: push direto para '${remote_ref#refs/heads/}' não é permitido." >&2
+      echo "Envie seu ramo (git push -u origin SEU-RAMO) e abra um Pull Request." >&2
+      echo "(Emergência: PERMITIR_PUSH_DIRETO=1 git push ...)" >&2
+      exit 1 ;;
+  esac
+done
+if command -v node >/dev/null 2>&1; then
+  node scripts/verificar.js || exit 1
+fi
+exit 0

@@ -1,0 +1,17 @@
+#!/bin/sh
+# Confere o título do commit: "[GRANDE|MÉDIA|PEQUENA] Frase explicando a mudança" (docs/VERSOES.md).
+primeira=$(head -n 1 "$1")
+case "$primeira" in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *|Atualiza\ com\ a\ dev*) exit 0 ;;
+esac
+[ "$PERMITIR_PUSH_DIRETO" = "1" ] && exit 0
+if command -v node >/dev/null 2>&1; then
+  node scripts/versao.js titulo "$primeira" || {
+    echo "" >&2
+    echo "Exemplos:  [PEQUENA] Corrige o filtro de clientes inativos" >&2
+    echo "           [MÉDIA] Adiciona exportação de laudos em lote" >&2
+    echo "           [GRANDE] Troca o login por certificado digital" >&2
+    exit 1
+  }
+fi
+exit 0

@@ -1,0 +1,14 @@
+[
+  {
+    "v": "1.00.00",
+    "data": "2026-12-18",
+    "nivel": "grande",
+    "titulo": "Primeira versão do método publicada",
+    "itens": [
+      {
+        "n": "grande",
+        "t": "Publica o método, os modelos para agentes, os hooks, o script de versão e o CI."
+      }
+    ]
+  }
+]

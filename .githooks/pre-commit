@@ -1,0 +1,14 @@
+#!/bin/sh
+# Bloqueia commit direto em main/dev e roda as verificações de segurança.
+ramo=$(git symbolic-ref --short HEAD 2>/dev/null)
+if [ "$PERMITIR_PUSH_DIRETO" != "1" ] && { [ "$ramo" = "main" ] || [ "$ramo" = "dev" ]; }; then
+  echo "BLOQUEADO: não faça commit direto em '$ramo'." >&2
+  echo "Crie um ramo da dev:  git switch dev && git switch -c feat/nome-da-mudanca" >&2
+  echo "(Emergência: PERMITIR_PUSH_DIRETO=1 git commit ...)" >&2
+  exit 1
+fi
+if command -v node >/dev/null 2>&1; then
+  node scripts/verificar.js || exit 1
+else
+  echo "AVISO: node não encontrado; verificações puladas (o CI vai rodá-las)." >&2
+fi
