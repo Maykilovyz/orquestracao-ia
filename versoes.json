@@ -1,5 +1,18 @@
 [
   {
+    "v": "1.00.02",
+    "data": "2026-12-24",
+    "nivel": "pequena",
+    "titulo": "Link do Comunica corrigido",
+    "itens": [
+      {
+        "n": "pequena",
+        "t": "Corrige o link do Comunica no README.",
+        "ref": "#5"
+      }
+    ]
+  },
+  {
     "v": "1.00.01",
     "data": "2026-12-24",
     "nivel": "pequena",

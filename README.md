@@ -32,7 +32,7 @@ os estudos de caso mostram o processo e os números, sem código.
 Outros projetos públicos feitos com agentes de IA:
 - [Porta Aberta](https://github.com/Maykilovyz/PortaAberta-HackathonTJPA): triagem com IA e regras auditáveis (finalista do Hackathon TJPA 2026).
 - [Katuu](https://github.com/Maykilovyz/Katuu-HackathonDIBB): pré-venda de pescados com origem rastreada (Hackathon DiBB 2026).
-- [Comunica](https://github.com/Maykilovyz/interface-comunica): comunicação alternativa, com CHANGELOG versionado.
+- [Comunica Hardware](https://github.com/Maykilovyz/comunica-hardware): comunicação alternativa, com CHANGELOG versionado.
 
 ## Usar em outro projeto
 
