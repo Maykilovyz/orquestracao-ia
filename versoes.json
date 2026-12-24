@@ -1,5 +1,18 @@
 [
   {
+    "v": "1.00.01",
+    "data": "2026-12-24",
+    "nivel": "pequena",
+    "titulo": "Licença MIT",
+    "itens": [
+      {
+        "n": "pequena",
+        "t": "Adiciona a licença MIT.",
+        "ref": "#2"
+      }
+    ]
+  },
+  {
     "v": "1.00.00",
     "data": "2026-12-18",
     "nivel": "grande",
