@@ -57,5 +57,9 @@ Depois, preencha os modelos com a stack do projeto e acrescente os testes dele n
 | `.github/` | CI, alarme da `main` e modelos de Pull Request |
 | `docs/` | Método, fluxo, regra das versões e estudo de caso |
 
+## Licença
+
+[MIT](LICENSE). Você pode usar, copiar e adaptar o método e o código, mantendo o aviso de autoria.
+
 ---
 Mayke Wendrell · Desenvolvedor Full-stack · Belém/PA · [LinkedIn](https://www.linkedin.com/in/maykewendrell/)
